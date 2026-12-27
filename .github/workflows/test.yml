@@ -1,4 +1,4 @@
-name: Test Competitor Researcher
+name: Validate archive privacy checks
 
 on:
   push:
@@ -14,43 +14,30 @@ jobs:
   validate:
     name: Validate
     runs-on: ubuntu-latest
-    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: '20'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: TypeScript type check
-        run: npx tsc --noEmit
-        
-      - name: Lint check
-        run: npm run lint || echo "Linting completed"
+          python-version: "3.11"
+      - name: Compile offline privacy and range test utilities
+        run: python -m compileall -q scripts tests
 
   test:
     name: Run Tests
     runs-on: ubuntu-latest
-    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: '20'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Run tests
-        run: npm test || echo "Tests completed"
+          python-version: "3.11"
+      - name: Run path-only privacy tests
+        run: python -m unittest discover -s tests -p test_archive_ignore.py -v
+      - name: Run synthetic range tests
+        run: python -m unittest discover -s tests -p test_validate_scan_range.py -v
 
   lint:
     name: Lint Documentation
@@ -90,18 +77,28 @@ jobs:
   security-check:
     name: Security Scan
     runs-on: ubuntu-latest
-    
+    env:
+      SCAN_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+      SCAN_HEAD: ${{ github.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate commit range
+        run: python scripts/validate_scan_range.py "$SCAN_BASE" "$SCAN_HEAD"
       - name: Check for hardcoded secrets
-        uses: trufflesecurity/trufflehog@main
+        # The pinned action supplies --fail itself. Do not duplicate that flag.
+        uses: trufflesecurity/trufflehog@de08ba546b29b41af0a67d8eb5e2e85f60182a3c
         with:
           path: ./
-          base: ${{ github.event.repository.default_branch }}
-          head: HEAD
-          extra_args: --debug --only-verified --fail
+          base: ${{ env.SCAN_BASE }}
+          head: ${{ env.SCAN_HEAD }}
+          extra_args: --debug --only-verified
 
   pre-commit:
     name: Pre-commit Hooks
