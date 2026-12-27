@@ -79,6 +79,11 @@ credentials/
 # Downloader state — may persist session/auth material
 .suno_state.json
 
+# Private archive output may be stored in a custom directory.
+*.mp3
+*_[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f].txt
+*_[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f].json
+
 # Markdown temporary
 .markdownlint
 

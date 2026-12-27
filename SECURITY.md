@@ -20,6 +20,8 @@ This repository may handle sensitive data and perform automated operations.
 - Encrypt sensitive data
 - Use secure transmission
 - Respect privacy regulations
+- Keep private archive output and its associated metadata outside the repository.
+- Git ignore rules guard common generated filenames, but do not protect every possible filename or already tracked file. Review staged paths and never force-add private archive output.
 
 ### 3. Input Validation
 - Validate all inputs
